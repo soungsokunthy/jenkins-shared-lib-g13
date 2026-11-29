@@ -1,37 +1,19 @@
-@Library('shared-lib@master') _
-pipeline {
-    agent any 
-    stages {
-        stage('Code Checkout') {
-            steps {
-                // git clone url branch:master
-                git 'https://github.com/keoKAY/reactjs-devop8-template'
-            }
-        }
 
-stage("Code Scan"){
-    environment {
-        scannerHome= tool 'sonar-scanner' 
+//sonarScanV2
+def call(Map config = [:]){
+    def projectKey = config.projectKey
+    def command = config.command
+    def version = config.version 
+
+    if (!projectKey || !command){
+        error "Sonar Scan required Command and Project Key "
     }
-    steps{
-        script{
-            def projectKey = 'reactjs-devops13-template' 
-            def projectName = 'ReactjsDevOps13template'
-            def projectVersion = '1.0.0'  
-            sonarScan("${projectName}","${projectKey}","${projectVersion}")
-        }      
-       }        
-       }
-        
-
- 
-        stage("Build"){
-            steps{
-                sh """
-                    docker build -t jenkins-react -f prod.Dockerfile .
-                """
-            }
-        }
     
+     withSonarQubeEnv(credentialsId: 'SONAR-TOKEN',
+         installationName: 'sonar-scanner') {
+            sh """
+                ${command}
+            """
+
     }
 }
